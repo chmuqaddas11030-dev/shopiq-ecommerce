@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopIQ — Smart Fashion Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="logo">Shop<span>IQ</span></div>
+    <div class="nav-links">
+      <a href="#" onclick="filterCategory('all')">All</a>
+      <a href="#" onclick="filterCategory('men')">Men</a>
+      <a href="#" onclick="filterCategory('women')">Women</a>
+      <a href="#" onclick="filterCategory('shoes')">Shoes</a>
+      <a href="#" onclick="filterCategory('accessories')">Accessories</a>
+    </div>
+    <div class="nav-actions">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Search products..." oninput="searchProducts(this.value)">
+        <span class="search-icon">⌕</span>
+      </div>
+      <button class="cart-btn" onclick="toggleCart()">
+        <span class="cart-icon">🛍</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ───────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-tag">AI-Powered Fashion</p>
+    <h1>Dress <em>Smarter.</em><br>Shop Better.</h1>
+    <p class="hero-sub">Let our AI assistant find exactly what you're looking for — describe your style and we'll do the rest.</p>
+    <div class="hero-btns">
+      <button onclick="filterCategory('all'); document.querySelector('.products-section').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+      <button class="outline" onclick="openChat()">Chat with AI ✦</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div><strong>500+</strong><span>Products</span></div>
+    <div><strong>50K+</strong><span>Happy Customers</span></div>
+    <div><strong>4.8★</strong><span>Avg Rating</span></div>
+  </div>
+</section>
+
+<!-- ── FILTERS + SORT ─────────────────────────────────── -->
+<section class="products-section">
+  <div class="filters-bar">
+    <div class="filter-pills">
+      <button class="pill active" onclick="filterCategory('all', this)">All Products</button>
+      <button class="pill" onclick="filterCategory('men', this)">Men</button>
+      <button class="pill" onclick="filterCategory('women', this)">Women</button>
+      <button class="pill" onclick="filterCategory('shoes', this)">Shoes</button>
+      <button class="pill" onclick="filterCategory('accessories', this)">Accessories</button>
+    </div>
+    <div class="sort-wrap">
+      <select id="sortSelect" onchange="sortProducts(this.value)">
+        <option value="">Sort By</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="products-grid" id="productsGrid">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading products...</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── CART SIDEBAR ───────────────────────────────────── -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<aside class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>Your Bag <span id="cartItemCount">0 items</span></h3>
+    <button onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <span>🛍</span>
+      <p>Your bag is empty</p>
+      <small>Add some items to get started</small>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <span id="cartSubtotal">Rs. 0</span>
+    </div>
+    <div class="cart-shipping" id="freeShipping" style="display:none">
+      <span>✓ Free Delivery Applied</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</aside>
+
+<!-- ── AI CHATBOT ─────────────────────────────────────── -->
+<div class="chat-fab" id="chatFab" onclick="openChat()">
+  <span class="fab-icon">✦</span>
+  <span class="fab-label">AI Assistant</span>
+</div>
+
+<div class="chat-overlay" id="chatOverlay" onclick="closeChat()"></div>
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <div class="bot-avatar">✦</div>
+      <div>
+        <strong>ShopIQ Assistant</strong>
+        <span class="online-dot"></span>
+        <small>AI-Powered</small>
+      </div>
+    </div>
+    <button onclick="closeChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg bot">
+      <div class="msg-bubble">
+        Assalam o Alaikum! 👋 I'm your ShopIQ AI assistant.<br><br>
+        I can <strong>recommend products</strong> based on your style, or help with <strong>orders, returns & delivery</strong> questions.<br><br>
+        What are you looking for today? ✦
+      </div>
+    </div>
+    <div class="chat-suggestions">
+      <button onclick="sendSuggestion('I need a casual outfit for men')">Casual men outfit</button>
+      <button onclick="sendSuggestion('Show me women summer dresses')">Women dresses</button>
+      <button onclick="sendSuggestion('What are your return policies?')">Return policy</button>
+      <button onclick="sendSuggestion('Recommend something under Rs. 3000')">Under Rs. 3000</button>
+    </div>
+  </div>
+  <div class="chat-input-wrap">
+    <input type="text" id="chatInput" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter') sendMessage()">
+    <button onclick="sendMessage()" id="sendBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ── TOAST ──────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── CHECKOUT MODAL ─────────────────────────────────── -->
+<div class="modal-overlay" id="checkoutOverlay">
+  <div class="checkout-modal">
+    <div class="checkout-success">
+      <div class="success-icon">✓</div>
+      <h2>Order Placed!</h2>
+      <p>Shukriya! Your order has been placed successfully.<br>You'll receive a confirmation soon.</p>
+      <button onclick="closeCheckout()">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
